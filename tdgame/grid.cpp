@@ -1,7 +1,5 @@
 #include "grid.h"
 
-#include <sys/select.h>
-
 #include <queue>
 
 #include "state.h"
@@ -94,6 +92,7 @@ static std::vector<SpriteAtlasRenderables> loadRenderablesGridOfStage(
     renderable.type = RenderGridType::AIR;
     renderable.position = F32x2(0.0f);
     renderable.rotation = 0.0f;
+    renderable.opacity = 1.0f;
 
     switch (stage.grid[i]) {
       case GridType::GRASS:
@@ -106,7 +105,7 @@ static std::vector<SpriteAtlasRenderables> loadRenderablesGridOfStage(
         break;
       }
       case GridType::TURRET:
-        renderable.type = RenderGridType::TURRET;
+        renderable.type = RenderGridType::TURRET_1;
         break;
       case GridType::START:
         renderable.type = RenderGridType::START_SQUARE;
@@ -141,9 +140,6 @@ static void loadStage(Stage& stage, const std::string& path) {
   std::fill(stage.exitDirections.begin(), stage.exitDirections.end(),
             PathDirection::NONE);
 
-  std::vector<I32x2> starts;
-  std::vector<I32x2> ends;
-
   while (std::getline(file, line)) {
     if (line.size() == 0) {
       x = 0;
@@ -155,11 +151,11 @@ static void loadStage(Stage& stage, const std::string& path) {
       switch (c) {
         case 's':
           stage.grid[x + y * MAX_GRID_SIZE] = GridType::START;
-          starts.push_back(I32x2(x, y));
+          stage.starts.push_back(I32x2(x, y));
           break;
         case 'e':
           stage.grid[x + y * MAX_GRID_SIZE] = GridType::END;
-          ends.push_back(I32x2(x, y));
+          stage.ends.push_back(I32x2(x, y));
           break;
         case 't':
           stage.grid[x + y * MAX_GRID_SIZE] = GridType::TURRET;
@@ -197,7 +193,7 @@ static void loadStage(Stage& stage, const std::string& path) {
   neighbourDirections[3] = PathDirection::DOWN;
 
   std::queue<uint32_t> queue;
-  for (I32x2 end : ends) {
+  for (I32x2 end : stage.ends) {
     int index = end.x + end.y * MAX_GRID_SIZE;
     queue.push(index);
     distances[index] = 0;
@@ -296,10 +292,8 @@ static void loadStage(Stage& stage, const std::string& path) {
   }
 }
 
-void submitLevel(Level& level, State& state) {
-  level.registry = Registry();
-  level.registry.registerComponent<SpriteAtlasRenderables>();
-  loadStage(level.stage, "tdgame/res/levels/tmp.txt");
+static void initStage(Level& level, State& state) {
+  loadStage(level.stage, "tdgame/res/levels/l2.txt");
 
   for (uint32_t i = 0; i < MAX_GRID_SIZE * MAX_GRID_SIZE; i++) {
     Entity entity = level.registry.create();
@@ -309,6 +303,7 @@ void submitLevel(Level& level, State& state) {
     renderables.type = RenderGridType::AIR;
     renderables.position = F32x2(0.0f);
     renderables.rotation = 0.0f;
+    renderables.opacity = 1.0f;
 
     level.registry.addComponent<SpriteAtlasRenderables>(entity,
                                                         std::move(renderables));
@@ -320,17 +315,103 @@ void submitLevel(Level& level, State& state) {
     level.registry.updateComponent<SpriteAtlasRenderables>(
         level.gridEntities[i], std::move(renderables[i]));
   }
+}
+
+static void initEnemies(Level& level, State& state) {
+  Entity enemy = level.registry.create();
+
+  // Select the first startpoint in the stage
+  I32x2 start = level.stage.starts[0];
+
+  SpriteAtlasRenderables renderables;
+  renderables.position = start;
+  renderables.rotation = 0.0f;
+  renderables.type = RenderGridType::BALL;
+  renderables.opacity = 1.0f;
+
+  level.registry.addComponent<SpriteAtlasRenderables>(enemy, renderables);
+  level.enemies.push_back(enemy);
+}
+
+static void prepareGrid(Level& level, State& state) {
+  for (uint32_t i = 0; i < MAX_GRID_SIZE * MAX_GRID_SIZE; i++) {
+    Entity entity = level.gridEntities[i];
+    SpriteAtlasRenderables& renderable =
+        level.registry.getComponent<SpriteAtlasRenderables>(entity);
+
+    uint32_t x = i % MAX_GRID_SIZE;
+    uint32_t y = i / MAX_GRID_SIZE;
+    renderable.position = F32x2(x, y);
+  }
+}
+
+static void prepareEnemies(Level& level, State& state) {
+  for (Entity enemy : level.enemies) {
+    SpriteAtlasRenderables& renderable =
+        level.registry.getComponent<SpriteAtlasRenderables>(enemy);
+
+    // TODO: real conversion, considering camera and grid position
+    I32x2 gridPos = I32x2(std::floor(renderable.position.x),
+                          std::floor(renderable.position.y));
+    // Get direction at that position
+    PathDirection direction =
+        level.stage.exitDirections[gridPos.y * MAX_GRID_SIZE + gridPos.x];
+    // TODO: should be selecting one direction, then staying in that direction
+    // until we reach a new tile.
+    std::vector<PathDirection> directions = {
+        PathDirection::RIGHT, PathDirection::DOWN, PathDirection::UP,
+        PathDirection::LEFT};
+    for (uint32_t i = 0; i < directions.size(); i++) {
+      if (static_cast<uint32_t>(directions[i]) &
+          static_cast<uint32_t>(direction)) {
+        direction = directions[i];
+        break;
+      }
+    }
+
+    I32x2 currentDir = I32x2(0, 0);
+
+    // With our given direction, calculate the offset/movement
+    switch (direction) {
+      case PathDirection::UP:
+        currentDir = I32x2(0, -1);
+        break;
+      case PathDirection::DOWN:
+        currentDir = I32x2(0, 1);
+        break;
+      case PathDirection::LEFT:
+        currentDir = I32x2(-1, 0);
+        break;
+      case PathDirection::RIGHT:
+        currentDir = I32x2(1, 0);
+        break;
+      default:
+        break;
+    }
+
+    // Move in that direction (1 square per second)
+    renderable.position += F32x2(currentDir) * engineDeltaTime(state.engine);
+  }
+}
+
+void submitLevel(Level& level, State& state) {
+  level.registry = Registry();
+  level.registry.registerComponent<SpriteAtlasRenderables>();
+  level.cameraPosition = F32x2(0.0f);
+  level.cameraZoom = 1.0f;
+
+  initStage(level, state);
+  initEnemies(level, state);
 
   submitResource(
       state.manager, &level.texture.reference,
       std::vector<TextureSpecification>({TextureSpecification::fromImageFile(
           "tdgame/res/images/atlas.png", TextureFormat::RGBA,
           TextureFilter::NEAREST)}));
-  submitResource(state.manager, &level.gridStorageBuffer.reference,
-                 MemoryType::UNIFORM,
-                 std::vector<BufferSpecification>({BufferSpecification(
-                     MAX_GRID_SIZE * MAX_GRID_SIZE * sizeof(_GridInstanceData),
-                     BufferUsage::STORAGE)}));
+  submitResource(
+      state.manager, &level.gridStorageBuffer.reference, MemoryType::UNIFORM,
+      std::vector<BufferSpecification>({BufferSpecification(
+          MAX_SPRITES * sizeof(_GridInstanceData), BufferUsage::STORAGE)}));
 
   submitResource(state.manager, &level.gridVertexShader.reference,
                  std::vector<ShaderSpecification>({compileShader(
@@ -352,10 +433,9 @@ void submitLevel(Level& level, State& state) {
       std::vector<DescriptorSetSpecification>({DescriptorSetSpecification(
           level.gridDescriptorLayout.reference,
           std::vector<UniformData>(
-              {UniformData::fromBuffer(
-                   level.gridStorageBuffer.reference,
-                   MAX_GRID_SIZE * MAX_GRID_SIZE * sizeof(_GridInstanceData),
-                   0),
+              {UniformData::fromBuffer(level.gridStorageBuffer.reference,
+                                       MAX_SPRITES * sizeof(_GridInstanceData),
+                                       0),
                UniformData::fromTexture(level.texture.reference)}))}));
   submitResource(
       state.manager, &level.gridPipeline.reference,
@@ -385,31 +465,37 @@ void setupLevel(Level& level, State& state) {
 }
 
 void prepareLevel(Level& level, State& state) {
-  std::vector<_GridInstanceData> data(MAX_GRID_SIZE * MAX_GRID_SIZE);
+  std::vector<_GridInstanceData> data;
+  data.reserve(MAX_GRID_SIZE * MAX_GRID_SIZE + 10);
 
   F32x2 windowDim = windowDimensions(state.window);
-  float tileRenderScale = (std::min(windowDim.x, windowDim.y) - 150.0f) /
+  float tileRenderScale = (std::min(windowDim.x, windowDim.y) - 100.0f) /
                           static_cast<float>(MAX_GRID_SIZE);
-  F32x2 offset = F32x2(60.0f);
 
-  for (uint32_t i = 0; i < MAX_GRID_SIZE * MAX_GRID_SIZE; i++) {
-    _GridInstanceData instance;
-    Entity entity = level.gridEntities[i];
-    SpriteAtlasRenderables renderable =
-        level.registry.getComponent<SpriteAtlasRenderables>(entity);
+  prepareGrid(level, state);
+  prepareEnemies(level, state);
+
+  // TODO: using functions that shouldn't be exposed to the user
+  ComponentArray const* pool =
+      level.registry._getPoolOrCreate<SpriteAtlasRenderables>();
+  for (uint32_t i = 0; i < pool->size; i++) {
+    SpriteAtlasRenderables const& renderable =
+        pool->_getIndex<SpriteAtlasRenderables>(i);
+
+    F32x2 worldPosition = F32x2(renderable.position) * F32x2(tileRenderScale);
+    F32x2 screenPosition = (worldPosition - level.cameraPosition);
 
     AtlasIndex index = textureAtlasIndex(I32x2(256), I32x2(32),
                                          static_cast<int>(renderable.type));
-    uint32_t x = i % MAX_GRID_SIZE;
-    uint32_t y = i / MAX_GRID_SIZE;
-    F32x2 tilePosition = F32x2(x * tileRenderScale, y * tileRenderScale);
 
-    instance.position = offset + tilePosition;
-    instance.size = F32x2(tileRenderScale);
+    _GridInstanceData instance;
+    instance.position = screenPosition;
+    instance.size = F32x2(tileRenderScale) * level.cameraZoom;
     instance.texturePosition = index.translation;
     instance.textureSize = index.scale;
     instance.rotation = renderable.rotation;
-    data[i] = std::move(instance);
+    instance.opacity = renderable.opacity;
+    data.push_back(std::move(instance));
   }
 
   setBuffer(level.gridStorageBuffer.resource, 0, data.data(),
@@ -424,7 +510,7 @@ void renderLevel(Level& level, State& state) {
                        level.gridPipeline.resource);
   cmdWritePushConstants(state.context, &state.perspective, sizeof(Perspective),
                         0, ShaderStage::VERTEX, level.gridPipeline.resource);
-  cmdDrawIndexed(state.context, 6, MAX_GRID_SIZE * MAX_GRID_SIZE);
+  cmdDrawIndexed(state.context, 6, MAX_SPRITES);
 }
 
 void dropLevel(Level& level, State& state) {

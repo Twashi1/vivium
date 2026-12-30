@@ -21,6 +21,8 @@ enum class MemoryType {
   DYNAMIC_UNIFORM = STAGING
 };
 
+enum class MemoryUsage : uint8_t { STAGING, READ_BACK, DEVICE, __COUNT };
+
 bool isMappable(MemoryType type);
 uint32_t findMemoryType(Engine& engine, uint32_t typeFilter,
                         VkMemoryPropertyFlags memoryProperties);

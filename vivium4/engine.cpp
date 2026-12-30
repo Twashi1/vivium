@@ -499,4 +499,6 @@ void engineEndFrame(Engine& engine) {
   _checkPerformance(engine);
   _limitFramerate(engine);
 }
+
+float engineDeltaTime(Engine& engine) { return engine.targetTimePerFrame; }
 }  // namespace Vivium

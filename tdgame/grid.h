@@ -6,6 +6,7 @@ using namespace Vivium;
 
 namespace TDGame {
 constexpr uint32_t MAX_GRID_SIZE = 32;
+constexpr uint32_t MAX_SPRITES = MAX_GRID_SIZE * MAX_GRID_SIZE + 1000;
 
 enum class RenderGridType : uint32_t {
   AIR,
@@ -18,15 +19,19 @@ enum class RenderGridType : uint32_t {
   START_SQUARE,
   END_SQUARE,
   TMP,
-  TURRET,
+  BULLET,
   RED_ARROW,
-  SLOT
+  SLOT,
+  TURRET_1,
+  TURRET_2,
+  TURRET_3
 };
 
 struct SpriteAtlasRenderables {
   RenderGridType type;
   F32x2 position;
   float rotation;
+  float opacity;
 };
 
 enum class GridType : uint32_t {
@@ -52,9 +57,8 @@ struct Stage {
   std::vector<GridType> grid;
   std::vector<PathDirection> exitDirections;
   std::vector<PathDirection> entryDirections;
-  I32x2 dim;
-  I32x2 start;
-  I32x2 end;
+  std::vector<I32x2> starts;
+  std::vector<I32x2> ends;
 };
 
 struct _GridInstanceData {
@@ -63,14 +67,26 @@ struct _GridInstanceData {
   F32x2 texturePosition;
   F32x2 textureSize;
   float rotation;
-  float _pad0;
+  float opacity;
   float _pad1;
   float _pad2;
 };
 
+namespace Graphics {
+struct ShaderDTOGridInstanceData {};
+
+struct LevelGraphics {};
+}  // namespace Graphics
+
+namespace Logic {}
+
 struct Level {
   Registry registry;
   std::vector<Entity> gridEntities;
+  std::vector<Entity> enemies;
+
+  F32x2 cameraPosition;
+  float cameraZoom;
 
   Stage stage;
 

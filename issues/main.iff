@@ -1,4 +1,4 @@
-Implementation of destroyView, releasing ownership for affected pools :: @ecs #todo;
+Implementation of `destroyView`, releasing ownership for affected pools :: @ecs #todo;
 Detect changes to the size of the iterating array in a view during debug mode :: @ecs #todo;
 `pushTest` is a bad name considering it doesn't follow the stack model like `pushHeader` :: @refactor #todo;
 Cleanup logic of modifiers in Input :: @refactor #todo;
@@ -42,3 +42,9 @@ Texture atlas bleeding issues :: @tdgame #todo;
 Texture array support https://kylehalladay.com/blog/tutorial/vulkan/2018/01/28/Textue-Arrays-Vulkan.html :: @graphics #todo;
 Don't prefer instanced rendering for small models - use batching instead? - or profile performance with geometry shader :: @tdgame #todo;
 Weird rotations on the textures for paths, directions generating wrong or weird texture coordinates :: @tdgame #todo;
+Low overhead iteration of a single component pool :: @ecs #todo;
+Better camera utilities? :: @engine #todo;
+Defragmentation of dynamic memory resources :: @manager #todo;
+Per-file testing :: @testing #todo;
+Support for double-buffering of buffers/images :: @graphics #todo;
+Two definitions of findMemoryType :: @refactor #todo;

@@ -10,6 +10,7 @@ layout(push_constant) uniform Matrices {
 } matrices;
 
 layout(location = 0) out vec2 vTextureCoords;
+layout(location = 1) out float vOpacity;
 
 // TODO: texture scale and tile scale don't need to be defined per-tile
 struct TileInstanceData {
@@ -18,7 +19,7 @@ struct TileInstanceData {
 	vec2 textureTranslation; // 24
 	vec2 textureScale; // 32
   float rotation;
-  float _pad0;
+  float opacity;
   float _pad1;
   float _pad2; // 48 bytes total?
 };
@@ -34,7 +35,6 @@ void main() {
   float s = sin(data.rotation);
 
   mat2 rotationMatrix = mat2(c, -s, s, c);
-  
   
   vec2 localPosition = inPosition - vec2(0.5);
 
@@ -58,4 +58,5 @@ void main() {
          data.textureScale.y * (1.0 - inTextureCoords.y);
 
   vTextureCoords = uv;
+  vOpacity = data.opacity;
 }

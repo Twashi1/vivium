@@ -1,0 +1,6 @@
+Travelling through walls on pathing
+- Pathfinding can either be on the agents themselves (requires leaders and optimisation), or pathfinding occurs on the map itself
+- For each cell, we store the set of possible directions (bitmap) to go in
+- For agents attempting to follow these cells, we note the possible directions they can travel in, and select a random one. We then move in that direction but on a cellular basis, hence we target the center of the cell below.
+- For all purposes, these cells will be aligned to the grid, and for the data structure, we'll use proper rects but with some K-D tree optimisations?
+:: @ai;

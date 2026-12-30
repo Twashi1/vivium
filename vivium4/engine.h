@@ -119,4 +119,6 @@ void engineBeginFrame(Engine& engine, CommandContext& context);
  * \param engine The engine to end the frame on.
  */
 void engineEndFrame(Engine& engine);
+
+float engineDeltaTime(Engine& engine);
 }  // namespace Vivium
