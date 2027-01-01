@@ -1,15 +1,12 @@
 #pragma once
 
 #include <freetype/freetype.h>
-#include <ft2build.h>
 
 #include <array>
 #include <cstdint>
-#include <fstream>
-#include <span>
+#include <vector>
+#include "../../math/vec2.h"
 
-#include "../../math/atlas.h"
-#include "../../storage.h"
 
 #define VIVIUM_CHARACTERS_TO_EXTRACT 128
 

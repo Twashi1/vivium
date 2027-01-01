@@ -1,6 +1,6 @@
 #include "pipeline.h"
+#include "../../window.h"
 
-#include "../resource_manager.h"
 
 namespace Vivium {
 void dropPipeline(Pipeline& pipeline, Engine& engine) {

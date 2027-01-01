@@ -1,7 +1,7 @@
 #pragma once
 
-#include <vector>
 
+#include "../core.h"
 #include "../error/log.h"
 #include "component_manager.h"
 #include "defines.h"

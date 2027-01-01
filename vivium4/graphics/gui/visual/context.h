@@ -1,13 +1,12 @@
 #pragma once
 
-#include <array>
 
 #include "../../../math/atlas.h"
-#include "../../../storage.h"
 #include "../../color.h"
 #include "../../resource_manager.h"
 #include "../base.h"
 #include "text.h"
+#include "../../../window.h"
 
 namespace Vivium {
 struct _GUIButtonInstanceData {

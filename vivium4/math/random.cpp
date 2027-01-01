@@ -1,6 +1,7 @@
 #include "random.h"
 
 #include <random>
+#include "../core.h"
 
 namespace Vivium {
 // Note, not random device since we don't care, not a cryptographic module

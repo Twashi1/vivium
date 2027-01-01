@@ -1,8 +1,8 @@
 #pragma once
 
+#include <cstdint>
 #include <random>
 
-#include "../core.h"
 #include "vec2.h"
 
 namespace Vivium {

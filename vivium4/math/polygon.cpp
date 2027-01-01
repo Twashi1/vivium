@@ -1,4 +1,6 @@
+#include "../core.h"
 #include "polygon.h"
+#include "aabb.h"
 
 namespace Vivium {
 F32x2 centroidPolygon(Polygon const& polygon) {

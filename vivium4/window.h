@@ -5,7 +5,6 @@
 
 #include "core.h"
 #include "math/vec2.h"
-#include "storage.h"
 
 namespace Vivium {
 struct Engine;

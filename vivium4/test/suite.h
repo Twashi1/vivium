@@ -1,13 +1,11 @@
 #pragma once
 
-#include <format>
 #include <functional>
-#include <iostream>
-#include <sstream>
 #include <string>
 #include <vector>
+#include <concepts>
+#include <string_view>
 
-#include "../error/log.h"
 
 namespace Vivium {
 enum class TestResultType { OK, FAIL, FATAL };

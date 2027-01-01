@@ -18,10 +18,7 @@ extern "C" {
 #include <lualib.h>
 }
 
-#include <cstring>
 #include <format>
-#include <iostream>
-#include <string>
 
 #include "error/log.h"
 #include "time/timer.h"

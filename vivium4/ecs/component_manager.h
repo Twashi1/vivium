@@ -1,10 +1,7 @@
 #pragma once
 
-#include <concepts>
 
-#include "../error/log.h"
 #include "../serialiser/serialiser.h"
-#include "defines.h"
 
 namespace Vivium {
 // TODO: stricter definition of a valid component

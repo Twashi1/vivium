@@ -1,9 +1,9 @@
 #pragma once
 
-#include "../core.h"
-#include "../graphics/image_load.h"
 #include "../graphics/texture_format.h"
 #include "vec2.h"
+#include <cstdint>
+#include <vector>
 
 // TODO: move out of math path?
 // Support for stitching multiple atlases together

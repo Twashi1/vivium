@@ -1,3 +1,4 @@
+#include "../math/aabb.h"
 #include "physics.h"
 
 namespace Vivium {

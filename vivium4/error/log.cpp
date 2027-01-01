@@ -1,3 +1,5 @@
+#include <iostream>
+#include "../time/timer.h"
 #include "log.h"
 
 #include "../system/os.h"

@@ -1,3 +1,5 @@
+#include "../core.h"
+#include <cstring>
 #include "serialiser.h"
 
 namespace Vivium {

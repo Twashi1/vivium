@@ -1,13 +1,11 @@
 #pragma once
 
-#include <limits>
 #include <span>
 #include <vector>
 
-#include "../core.h"
-#include "aabb.h"
 #include "transform.h"
 #include "vec2.h"
+#include <cstdint>
 
 namespace Vivium {
 struct Polygon {

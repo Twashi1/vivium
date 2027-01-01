@@ -1,4 +1,8 @@
 #include "storage.h"
+#include <algorithm>
+#include <cstdlib>
+#include "core.h"
+#include "math/math.h"
 
 namespace Vivium {
 Arena createArena(uint64_t capacity) {

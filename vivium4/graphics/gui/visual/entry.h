@@ -1,6 +1,5 @@
 #pragma once
 
-#include <regex>
 #include <type_traits>
 
 #include "../../../ecs/defines.h"

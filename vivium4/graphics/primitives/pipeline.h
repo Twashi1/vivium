@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../../window.h"
 #include "buffer.h"
 #include "descriptor_layout.h"
 #include "shader.h"

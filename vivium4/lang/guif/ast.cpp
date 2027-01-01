@@ -1,3 +1,4 @@
+#include "../../error/log.h"
 #include "ast.h"
 
 namespace Vivium {

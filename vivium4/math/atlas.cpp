@@ -1,3 +1,5 @@
+#include "../graphics/image_load.h"
+#include <cstring>
 #include "atlas.h"
 
 namespace Vivium {

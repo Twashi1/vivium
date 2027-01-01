@@ -1,11 +1,6 @@
 #pragma once
 
-#include <format>
-#include <stdexcept>
-#include <string>
-#include <type_traits>
 
-#include "../time/timer.h"
 
 // TODO: prefer Rust type errors i think, but see what happens when we actually
 // need errors

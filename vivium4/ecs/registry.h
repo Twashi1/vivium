@@ -1,13 +1,13 @@
 #pragma once
 
+#include <vector>
+#include <array>
 #include <unordered_map>
 
-#include "../error/log.h"
 #include "../serialiser/serialiser.h"
 #include "component_array.h"
 #include "defines.h"
 #include "paged_array.h"
-#include "type_info.h"
 
 namespace Vivium {
 struct Registry {

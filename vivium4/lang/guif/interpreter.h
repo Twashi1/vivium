@@ -3,9 +3,7 @@
 #include <unordered_map>
 #include <vector>
 
-#include "../../utility/type_names.h"
 #include "ast.h"
-#include "parser.h"
 
 namespace Vivium {
 namespace GUIF {

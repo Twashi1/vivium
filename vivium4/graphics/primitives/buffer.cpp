@@ -1,3 +1,4 @@
+#include <cstring>
 #include "buffer.h"
 
 namespace Vivium {

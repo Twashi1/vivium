@@ -1,3 +1,7 @@
+#include <format>
+#include <sstream>
+#include "../../error/log.h"
+#include "../../core.h"
 #include "interpreter.h"
 
 #include "ast.h"

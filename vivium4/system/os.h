@@ -14,7 +14,6 @@ namespace Windows {
 #define _WIN32_WINNT 0x0601
 #define NOMINMAX
 #define WIN32_LEAN_AND_MEAN
-#include <synchapi.h>
 #include <windows.h>
 
 inline const DWORD _STD_OUTPUT_HANDLE = STD_OUTPUT_HANDLE;

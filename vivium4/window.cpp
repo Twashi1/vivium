@@ -1,5 +1,7 @@
 #include "window.h"
 
+#include <vulkan/vulkan_core.h>
+
 #include "engine.h"
 #include "graphics/commands.h"
 #include "graphics/primitives/framebuffer.h"
@@ -282,22 +284,29 @@ void _createFramebuffers(Window& window, Engine& engine) {
 }
 
 void _deleteSwapChain(Window& window, Engine& engine) {
-  if (!(window.multisampleCount & VK_SAMPLE_COUNT_1_BIT)) {
-    vkDestroyImage(engine.device, window.multisampleColorImage, nullptr);
-    vkDestroyImageView(engine.device, window.multisampleColorImageView,
-                       nullptr);
-    vkFreeMemory(engine.device, window.multisampleColorMemory, nullptr);
-  }
-
   for (VkFramebuffer framebuffer : window.swapChainFramebuffers) {
     vkDestroyFramebuffer(engine.device, framebuffer, nullptr);
   }
+  window.swapChainFramebuffers.clear();
 
   for (VkImageView imageView : window.swapChainImageViews) {
     vkDestroyImageView(engine.device, imageView, nullptr);
   }
+  window.swapChainImageViews.clear();
+
+  if (!(window.multisampleCount & VK_SAMPLE_COUNT_1_BIT)) {
+    vkDestroyImageView(engine.device, window.multisampleColorImageView,
+                       nullptr);
+    vkDestroyImage(engine.device, window.multisampleColorImage, nullptr);
+    vkFreeMemory(engine.device, window.multisampleColorMemory, nullptr);
+    window.multisampleColorImageView = VK_NULL_HANDLE;
+    window.multisampleColorImage = VK_NULL_HANDLE;
+    window.multisampleColorMemory = VK_NULL_HANDLE;
+  }
 
   vkDestroySwapchainKHR(engine.device, window.swapChain, nullptr);
+  window.swapChain = VK_NULL_HANDLE;
+  window.swapChainImages.clear();
 }
 
 void _recreateSwapChain(Window& window, Engine& engine) {
@@ -561,19 +570,33 @@ void windowBeginFrame(Window& window, CommandContext& context, Engine& engine) {
                   &window.inFlightFences[window.currentFrameIndex], VK_TRUE,
                   UINT64_MAX);
 
-  VkResult acquireImageResult = vkAcquireNextImageKHR(
-      engine.device, window.swapChain, UINT64_MAX,
-      window.imageAvailableSemaphores[window.currentFrameIndex], VK_NULL_HANDLE,
-      &window.currentImageIndex);
+  VkResult acquireImageResult = VK_SUCCESS;
 
-  if (acquireImageResult == VK_ERROR_OUT_OF_DATE_KHR) {
-    _recreateSwapChain(window, engine);
+  int cycleCount = 0;
+  do {
+    acquireImageResult = vkAcquireNextImageKHR(
+        engine.device, window.swapChain, UINT64_MAX,
+        window.imageAvailableSemaphores[window.currentFrameIndex],
+        VK_NULL_HANDLE, &window.currentImageIndex);
 
-    return;
-  } else if (acquireImageResult != VK_SUCCESS &&
-             acquireImageResult != VK_SUBOPTIMAL_KHR) {
-    VIVIUM_LOG(LogSeverity::FATAL, "Failed to acquire swapchain image");
+    if (acquireImageResult == VK_ERROR_OUT_OF_DATE_KHR) {
+      // Swapchain is stale (e.g. window resized / went fullscreen). Recreate
+      // and retry acquisition with the new swapchain; the semaphore is not
+      // signaled when acquisition fails.
+      _recreateSwapChain(window, engine);
+      continue;
+    }
+  } while (acquireImageResult == VK_ERROR_OUT_OF_DATE_KHR && ++cycleCount < 3);
+
+  if (acquireImageResult != VK_SUCCESS &&
+      acquireImageResult != VK_SUBOPTIMAL_KHR) {
+    VIVIUM_LOG(LogSeverity::FATAL,
+               "Failed to acquire swapchain image; attempts: {}", cycleCount);
   }
+
+  if (cycleCount > 0)
+    VIVIUM_LOG(LogSeverity::DEBUG, "Swapchain recreation attempts: {}",
+               cycleCount);
 
   vkResetFences(engine.device, 1,
                 &window.inFlightFences[window.currentFrameIndex]);

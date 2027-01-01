@@ -1,4 +1,6 @@
+#include "../error/log.h"
 #include "suite.h"
+#include <iostream>
 
 namespace Vivium {
 void consoleOutstream(TestSuite const& suite, std::string const& text) {

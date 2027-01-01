@@ -2,6 +2,7 @@
 
 #include "component_manager_impl.h"
 #include "group_impl.h"
+#include "type_info.h"
 #include "registry.h"
 
 namespace Vivium {

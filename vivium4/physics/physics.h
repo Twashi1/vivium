@@ -1,15 +1,13 @@
 #pragma once
 
+#include <cstdint>
+#include <span>
 #include <array>
-#include <bitset>
 
-#include "../core.h"
-#include "../math/aabb.h"
 #include "../math/transform.h"
 #include "../math/vec2.h"
 #include "body.h"
-#include "material.h"
-#include "shape.h"
+#include "../math/polygon.h"
 
 namespace Vivium {
 namespace Physics {

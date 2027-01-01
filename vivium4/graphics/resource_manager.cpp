@@ -1,3 +1,5 @@
+#include <utility>
+#include "../math/math.h"
 #include "resource_manager.h"
 
 #include <vulkan/vulkan_core.h>

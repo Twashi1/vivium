@@ -1,10 +1,11 @@
 #pragma once
 
 #include <format>
-#include <iostream>
 #include <string>
+#include <chrono>
+#include <cstdint>
+#include "../system/os.h"
 
-#include "../time/timer.h"
 
 #if defined(__GNUC__) || defined(__GNUG__)
 #define VIVIUM_PRETTY_FUNCTION __PRETTY_FUNCTION__

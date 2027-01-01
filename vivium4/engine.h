@@ -1,13 +1,9 @@
 #pragma once
 
-#include <array>
-#include <set>
+#include <vector>
 #include <span>
 
 #include "core.h"
-#include "error/log.h"
-#include "storage.h"
-#include "window.h"
 
 namespace Vivium {
 struct EngineOptions {

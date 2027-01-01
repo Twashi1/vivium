@@ -3,7 +3,6 @@
 #include <array>
 
 #include "core.h"
-#include "storage.h"
 #include "window.h"
 
 namespace Vivium {

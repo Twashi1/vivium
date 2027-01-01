@@ -1,3 +1,4 @@
+#include <cstring>
 #include "component_array.h"
 
 namespace Vivium {

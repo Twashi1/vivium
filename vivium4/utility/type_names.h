@@ -2,9 +2,8 @@
 
 #if defined(__GNUC__) || defined(__GNUG__)
 #include <cxxabi.h>
+#include <string>
 
-#include <cstdlib>
-#include <memory>
 #elif defined(_MSC_VER)
 #else
 static_assert("Failed to detect compiler")

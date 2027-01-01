@@ -1,6 +1,6 @@
+#include <cstring>
 #include "texture.h"
 
-#include "../resource_manager.h"
 
 namespace Vivium {
 TextureSpecification TextureSpecification::fromImageFile(

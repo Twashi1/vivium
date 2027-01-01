@@ -1,7 +1,9 @@
 #pragma once
 
 #include "../../engine.h"
-#include "texture.h"
+#include <array>
+#include "../../math/vec2.h"
+#include "../texture_format.h"
 
 namespace Vivium {
 struct CommandContext;

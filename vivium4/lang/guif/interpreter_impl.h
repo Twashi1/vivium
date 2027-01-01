@@ -1,4 +1,5 @@
 #include "interpreter.h"
+#include "../../utility/type_names.h"
 
 namespace Vivium {
 namespace GUIF {

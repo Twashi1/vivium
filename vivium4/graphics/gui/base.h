@@ -3,10 +3,9 @@
 #include <span>
 #include <vector>
 
-#include "../../error/log.h"
-#include "../../math/aabb.h"
 #include "../../math/vec2.h"
-#include "../../storage.h"
+#include <concepts>
+#include <type_traits>
 
 namespace Vivium {
 enum class GUIPositionType {

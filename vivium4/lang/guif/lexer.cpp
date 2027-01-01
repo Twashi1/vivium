@@ -1,3 +1,9 @@
+#include <cctype>
+#include <string>
+#include <new>
+#include "../../error/log.h"
+#include <cstring>
+#include "../../core.h"
 #include "lexer.h"
 
 namespace Vivium {

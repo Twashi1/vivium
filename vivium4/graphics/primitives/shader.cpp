@@ -1,6 +1,46 @@
 #include "shader.h"
 
+#include <filesystem>
+#include <fstream>
+
+#include "../../system/os.h"
+
 namespace Vivium {
+namespace {
+std::filesystem::path _findGlslcPath() {
+  const std::filesystem::path configuredPath = VIVIUM_GLSLC_PATH;
+
+  if (std::filesystem::exists(configuredPath)) return configuredPath;
+
+  // When run from the source tree (e.g. ./build/editor) the relative path
+  // won't resolve, so also look next to the executable (e.g. build/)
+  std::filesystem::path executableDir;
+#ifdef VIVIUM_PLATFORM_LINUX
+  std::error_code error;
+  std::filesystem::path executablePath =
+      std::filesystem::read_symlink("/proc/self/exe", error);
+  if (!error) executableDir = executablePath.parent_path();
+#elif defined(VIVIUM_PLATFORM_WINDOWS)
+  char buffer[MAX_PATH];
+  Windows::DWORD length =
+      Windows::GetModuleFileNameA(nullptr, buffer, MAX_PATH);
+  if (length > 0 && length < MAX_PATH)
+    executableDir = std::filesystem::path(buffer).parent_path();
+#endif
+
+  if (!executableDir.empty()) {
+    std::filesystem::path candidatePath = executableDir / configuredPath;
+    if (std::filesystem::exists(candidatePath)) return candidatePath;
+  }
+
+  VIVIUM_LOG(
+      LogSeverity::FATAL,
+      "Couldn't find glslc binary for compiling shaders, expected at {}",
+      configuredPath.string());
+  return configuredPath;
+}
+}  // namespace
+
 ShaderStage operator|(ShaderStage lhs, ShaderStage rhs) {
   return static_cast<ShaderStage>(static_cast<int>(lhs) |
                                   static_cast<int>(rhs));
@@ -8,12 +48,7 @@ ShaderStage operator|(ShaderStage lhs, ShaderStage rhs) {
 
 ShaderSpecification compileShader(ShaderStage stage, const char* sourceFilename,
                                   const char* destFilename) {
-  if (!std::filesystem::exists(VIVIUM_GLSLC_PATH)) {
-    VIVIUM_LOG(
-        LogSeverity::FATAL,
-        "Couldn't find glslc binary for compiling shaders, expected at {}",
-        VIVIUM_GLSLC_PATH);
-  }
+  const std::filesystem::path glslcPath = _findGlslcPath();
 
   std::string stageOption;
 
@@ -37,7 +72,7 @@ ShaderSpecification compileShader(ShaderStage stage, const char* sourceFilename,
   // TODO: test works cross platform, prefer the dedicated unix/windows
   // functions for starting processes
   std::string fullCommand =
-      std::format("\"{}\" {} {} -o {} 2>&1", VIVIUM_GLSLC_PATH, stageOption,
+      std::format("\"{}\" {} {} -o {} 2>&1", glslcPath.string(), stageOption,
                   sourceFilename, destFilename);
   system(fullCommand.c_str());
 

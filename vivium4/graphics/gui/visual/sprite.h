@@ -1,7 +1,5 @@
 #pragma once
 
-#include "../../../math/atlas.h"
-#include "../../color.h"
 #include "context.h"
 
 namespace Vivium {

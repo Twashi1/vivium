@@ -1,3 +1,4 @@
+#include "../../../input.h"
 #include "slider.h"
 
 namespace Vivium {

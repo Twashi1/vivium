@@ -1,3 +1,4 @@
+#include <set>
 #include "engine.h"
 
 #include "error/log.h"

@@ -1,8 +1,8 @@
 #pragma once
 
-#include <cctype>
-#include <cstddef>
 
+#include <string>
+#include <vector>
 #include "../../storage.h"
 #include "lexer.h"
 

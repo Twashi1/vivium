@@ -2,9 +2,9 @@
 
 #include <cmath>
 #include <cstdint>
-#include <format>
-#include <string>
-#include <utility>
+#include <cstddef>
+#include <functional>
+#include <limits>
 
 // TODO: .inl file
 

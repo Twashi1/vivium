@@ -1,3 +1,4 @@
+#include <regex>
 #include "entry.h"
 
 namespace Vivium {

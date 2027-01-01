@@ -1,5 +1,7 @@
 #pragma once
 
+#include "../../../math/math.h"
+#include "../../../window.h"
 #include "../../batch.h"
 #include "../../color.h"
 #include "../base.h"

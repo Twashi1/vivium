@@ -1,3 +1,4 @@
+#include <cstring>
 #include "image_load.h"
 
 namespace Vivium {

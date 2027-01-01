@@ -1,3 +1,10 @@
+#include <algorithm>
+#include <cfloat>
+#include <cstdlib>
+#include <fstream>
+#include "../../error/log.h"
+#include "../../math/atlas.h"
+#include "../../core.h"
 #include "font.h"
 
 namespace Vivium {

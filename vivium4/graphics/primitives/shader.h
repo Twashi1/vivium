@@ -1,12 +1,8 @@
 #pragma once
 
-#include <filesystem>
-#include <fstream>
-#include <type_traits>
 
 #include "../../core.h"
 #include "../../engine.h"
-#include "../../storage.h"
 
 namespace Vivium {
 enum class ShaderDataType : uint64_t {

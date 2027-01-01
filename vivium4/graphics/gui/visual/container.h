@@ -1,8 +1,6 @@
 #pragma once
 // TODO: in visual but not actually a visual element
 
-#include "../../../error/log.h"
-#include "../../color.h"
 #include "context.h"
 
 namespace Vivium {

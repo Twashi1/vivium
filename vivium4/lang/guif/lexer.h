@@ -1,7 +1,8 @@
 #pragma once
 
+#include <string_view>
+#include <string>
 #include <array>
-#include <cctype>
 #include <unordered_map>
 
 #include "../../storage.h"

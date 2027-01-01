@@ -1,11 +1,6 @@
 #pragma once
 
-#include <atomic>
-#include <unordered_set>
-#include <utility>
 
-#include "../math/math.h"
-#include "../storage.h"
 #include "commands.h"
 #include "primitives/buffer.h"
 #include "primitives/descriptor_layout.h"
@@ -13,6 +8,10 @@
 #include "primitives/memory_type.h"
 #include "primitives/pipeline.h"
 #include "primitives/texture.h"
+#include <algorithm>
+#include <cstdint>
+#include <span>
+#include <vector>
 
 // TODO: not very correct
 //	we need a specific null reference defined for each type

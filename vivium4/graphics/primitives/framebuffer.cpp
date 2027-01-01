@@ -1,7 +1,6 @@
 #include "framebuffer.h"
 
 #include "../commands.h"
-#include "../resource_manager.h"
 
 namespace Vivium {
 int getRequestedMultisamples(Engine& engine, int multisampleCount) {

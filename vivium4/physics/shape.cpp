@@ -1,3 +1,5 @@
+#include "../error/log.h"
+#include "../core.h"
 #include "shape.h"
 
 namespace Vivium {
